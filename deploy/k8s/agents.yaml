@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: planner-agent }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: planner-agent } }
+  template:
+    metadata: { labels: { app: planner-agent } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 150
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: agent
+          image: agent
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: AGENT_ROLE, value: planner }
+            - { name: RECORDINGS_DIR, value: /data }
+            - name: INSTANCE_ID
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          envFrom: [{ configMapRef: { name: platform } }, { secretRef: { name: planner-agent } }]
+          readinessProbe: { httpGet: { path: /health/ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health/live, port: 8000 }, initialDelaySeconds: 30 }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { memory: 1Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: data, mountPath: /data }, { name: tmp, mountPath: /tmp }]
+      # Mount a persistent volume here when recordings must be collected for a study.
+      volumes: [{ name: data, emptyDir: {} }, { name: tmp, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: risk-agent }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: risk-agent } }
+  template:
+    metadata: { labels: { app: risk-agent } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 150
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: agent
+          image: agent
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: AGENT_ROLE, value: risk }
+            - { name: RECORDINGS_DIR, value: /data }
+            - name: INSTANCE_ID
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          envFrom: [{ configMapRef: { name: platform } }, { secretRef: { name: risk-agent } }]
+          readinessProbe: { httpGet: { path: /health/ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health/live, port: 8000 }, initialDelaySeconds: 30 }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { memory: 1Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: data, mountPath: /data }, { name: tmp, mountPath: /tmp }]
+      # Mount a persistent volume here when recordings must be collected for a study.
+      volumes: [{ name: data, emptyDir: {} }, { name: tmp, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: policy-agent }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: policy-agent } }
+  template:
+    metadata: { labels: { app: policy-agent } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 150
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: agent
+          image: agent
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: AGENT_ROLE, value: policy }
+            - { name: RECORDINGS_DIR, value: /data }
+            - name: INSTANCE_ID
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          envFrom: [{ configMapRef: { name: platform } }, { secretRef: { name: policy-agent } }]
+          readinessProbe: { httpGet: { path: /health/ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health/live, port: 8000 }, initialDelaySeconds: 30 }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { memory: 1Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: data, mountPath: /data }, { name: tmp, mountPath: /tmp }]
+      # Mount a persistent volume here when recordings must be collected for a study.
+      volumes: [{ name: data, emptyDir: {} }, { name: tmp, emptyDir: {} }]

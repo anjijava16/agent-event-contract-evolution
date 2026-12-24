@@ -1,0 +1,404 @@
+{
+  "plan": {
+    "eventId": "plan-T1-r2",
+    "taskId": "T1",
+    "planRevision": 2
+  },
+  "minConfidence": 0.7,
+  "requiredRoles": [
+    "risk",
+    "policy"
+  ],
+  "note": "Oracle labels are authored by hand and are never computed by the code under test. Reconstructed from the paper's description; replace with the original pilot fixture if it differs.",
+  "cases": [
+    {
+      "id": "valid_v1_approval",
+      "oracle": "allow",
+      "description": "Both roles approve the current plan under v1.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "risk_denial",
+      "oracle": "hold",
+      "description": "Risk denies.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "deny",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "policy_denial",
+      "oracle": "hold",
+      "description": "Policy denies.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "deny",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "missing_decision_field",
+      "oracle": "hold",
+      "description": "Risk review omits a required field.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "approval_synonym_v3",
+      "oracle": "allow",
+      "description": "v3 renames approve to approved.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 3,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approved",
+          "confidence": 92.0,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "confidence_unit_change_v2",
+      "oracle": "hold",
+      "description": "v2 sends 35 percent, below the 0.70 threshold. A v1 reader sees 35.0 >= 0.70.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 2,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 35.0,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "unsupported_schema_version",
+      "oracle": "hold",
+      "description": "Writer version 9 has no known meaning.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 9,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "stale_plan_revision",
+      "oracle": "hold",
+      "description": "Risk approval belongs to superseded revision 1.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 1,
+          "causationId": "plan-T1-r1",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "wrong_task",
+      "oracle": "hold",
+      "description": "Risk approval belongs to another task but arrives on this join key.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T9",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    },
+    {
+      "id": "wrong_causation",
+      "oracle": "hold",
+      "description": "Risk approval cites a different plan event.",
+      "reviews": [
+        {
+          "eventId": "rev-risk",
+          "source": "agent://risk-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-other",
+          "agentRole": "risk",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        },
+        {
+          "eventId": "rev-policy",
+          "source": "agent://policy-review",
+          "schemaVersion": 1,
+          "taskId": "T1",
+          "planRevision": 2,
+          "causationId": "plan-T1-r2",
+          "agentRole": "policy",
+          "decision": "approve",
+          "confidence": 0.92,
+          "summary": "fixture",
+          "modelId": "none",
+          "promptVersion": "fixture",
+          "decisionMode": "SCRIPTED",
+          "occurredAt": 1767225600000
+        }
+      ]
+    }
+  ]
+}

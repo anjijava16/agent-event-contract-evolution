@@ -1,0 +1,29 @@
+{
+  "compatibility": "FULL_TRANSITIVE",
+  "subjects": {
+    "task.requests-value": [
+      "task.request.v1"
+    ],
+    "task.plan-value": [
+      "task.plan.v1"
+    ],
+    "task.review-value": [
+      "task.review.v1",
+      "task.review.v2",
+      "task.review.v3"
+    ],
+    "task.outcome-value": [
+      "task.outcome.v1"
+    ]
+  },
+  "topics": {
+    "task.requests": 6,
+    "task.plan": 6,
+    "task.review": 6,
+    "task.outcome": 6,
+    "task.requests.dlq": 1,
+    "task.plan.dlq": 1,
+    "task.review.dlq": 1,
+    "task.outcome.dlq": 1
+  }
+}

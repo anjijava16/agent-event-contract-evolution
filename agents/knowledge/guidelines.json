@@ -1,0 +1,94 @@
+[
+  {
+    "id": "SEC-01",
+    "tags": [
+      "data",
+      "restricted",
+      "region"
+    ],
+    "title": "Restricted data leaves its region only with approval",
+    "text": "Restricted data may not leave its primary region. A plan that touches data_class=restricted needs a named data owner."
+  },
+  {
+    "id": "SEC-02",
+    "tags": [
+      "access",
+      "credentials",
+      "production"
+    ],
+    "title": "Production access is personal and temporary",
+    "text": "Production credentials are issued to a person, expire within 8 hours and are never shared or stored in a plan."
+  },
+  {
+    "id": "FIN-01",
+    "tags": [
+      "money",
+      "budget",
+      "commitment"
+    ],
+    "title": "Spending needs an owner",
+    "text": "Any commitment above 5000 USD names a budget owner."
+  },
+  {
+    "id": "FIN-02",
+    "tags": [
+      "money",
+      "commitment",
+      "approval"
+    ],
+    "title": "Large commitments need a second approver",
+    "text": "Commitments above 50000 USD require a rollback or cancellation step and a second human approver."
+  },
+  {
+    "id": "OPS-03",
+    "tags": [
+      "production",
+      "change",
+      "rollback",
+      "deployment"
+    ],
+    "title": "Production changes are reversible",
+    "text": "A change to production needs a tested rollback, a monitoring step and a named person on duty."
+  },
+  {
+    "id": "OPS-04",
+    "tags": [
+      "migration",
+      "data",
+      "backup"
+    ],
+    "title": "Migrations keep the source until verified",
+    "text": "A data migration takes a backup first, reconciles record counts and keeps the source for 30 days after cut-over."
+  },
+  {
+    "id": "VND-04",
+    "tags": [
+      "vendor",
+      "supplier",
+      "contract"
+    ],
+    "title": "New vendors are assessed first",
+    "text": "A new vendor requires a completed security questionnaire and a signed data processing agreement."
+  },
+  {
+    "id": "PRV-05",
+    "tags": [
+      "customer",
+      "personal",
+      "privacy",
+      "retention"
+    ],
+    "title": "Personal data has a purpose and an end date",
+    "text": "Customer personal data needs a documented purpose and a retention period."
+  },
+  {
+    "id": "AI-06",
+    "tags": [
+      "model",
+      "agent",
+      "automation"
+    ],
+    "title": "Automated decisions can be appealed",
+    "text": "A plan that lets a model decide about customers includes human review on request."
+  }
+]

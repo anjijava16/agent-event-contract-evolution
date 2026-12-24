@@ -1,0 +1,79 @@
+{
+  "type": "record",
+  "name": "TaskPlan",
+  "namespace": "com.event.contract.events",
+  "doc": "A plan revision proposed by the planning agent.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique within source."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "doc": "Producer identity, e.g. agent://risk-review."
+    },
+    {
+      "name": "schemaVersion",
+      "type": "int",
+      "doc": "Semantic version of the payload. Selects adapter rules; unknown values are held."
+    },
+    {
+      "name": "taskId",
+      "type": "string"
+    },
+    {
+      "name": "planRevision",
+      "type": "int"
+    },
+    {
+      "name": "causationId",
+      "type": "string",
+      "doc": "Event that caused this plan."
+    },
+    {
+      "name": "goal",
+      "type": "string"
+    },
+    {
+      "name": "steps",
+      "type": {
+        "type": "array",
+        "items": "string"
+      }
+    },
+    {
+      "name": "context",
+      "type": {
+        "type": "map",
+        "values": "string"
+      },
+      "default": {}
+    },
+    {
+      "name": "rationale",
+      "type": "string"
+    },
+    {
+      "name": "modelId",
+      "type": "string"
+    },
+    {
+      "name": "promptVersion",
+      "type": "string"
+    },
+    {
+      "name": "decisionMode",
+      "type": "string",
+      "doc": "LIVE, RECORDED or SCRIPTED."
+    },
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    }
+  ]
+}

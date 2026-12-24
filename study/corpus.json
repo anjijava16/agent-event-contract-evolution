@@ -1,0 +1,17 @@
+{
+  "frozen": false,
+  "protocol_version": "draft",
+  "note": "Candidates only. None is an eligible sampled observation until this file is reviewed and frozen.",
+  "repositories": [
+    {
+      "id": "a2a", "url": "https://github.com/a2aproject/A2A", "ref": "main",
+      "stratum": "agent-protocol", "license": "Apache-2.0 (verify)",
+      "root": "specification", "paths": ["specification/a2a.proto"]
+    },
+    {
+      "id": "autogen", "url": "https://github.com/microsoft/autogen", "ref": "main",
+      "stratum": "agent-runtime-event", "license": "verify: code and docs differ",
+      "root": "protos", "paths": ["protos/agent_worker.proto", "protos/cloudevent.proto"]
+    }
+  ]
+}

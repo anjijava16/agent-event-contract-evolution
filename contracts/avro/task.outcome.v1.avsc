@@ -1,0 +1,78 @@
+{
+  "type": "record",
+  "name": "TaskOutcome",
+  "namespace": "com.event.contract.events",
+  "doc": "Coordinator outcome and audit record.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique within source."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "doc": "Producer identity, e.g. agent://risk-review."
+    },
+    {
+      "name": "schemaVersion",
+      "type": "int",
+      "doc": "Semantic version of the payload. Selects adapter rules; unknown values are held."
+    },
+    {
+      "name": "taskId",
+      "type": "string"
+    },
+    {
+      "name": "planRevision",
+      "type": "int"
+    },
+    {
+      "name": "causationId",
+      "type": "string",
+      "doc": "eventId of the plan that was decided."
+    },
+    {
+      "name": "outcome",
+      "type": "string",
+      "doc": "ALLOWED | HELD | REVISION_REQUIRED"
+    },
+    {
+      "name": "coordinationMode",
+      "type": "string",
+      "doc": "SHAPE_ONLY | VERSION_ADAPTER | VERSION_AND_LINEAGE"
+    },
+    {
+      "name": "reasons",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": []
+    },
+    {
+      "name": "inputEventIds",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": [],
+      "doc": "Every review event considered, accepted or not."
+    },
+    {
+      "name": "appliedAdapters",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": []
+    },
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    }
+  ]
+}

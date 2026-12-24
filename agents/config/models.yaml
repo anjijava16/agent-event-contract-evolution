@@ -1,0 +1,13 @@
+# Agents ask for a job ("profile"), never for a vendor. LiteLLM maps the same names to deployments in
+# deploy/litellm/config.yaml, so a model can be replaced without touching agent code.
+profiles:
+  planning: claude
+  research: gpt-oss
+  critique: azure-openai
+  risk-review: azure-openai
+  policy-review: gpt-oss
+# The first entry is the agent itself; the others are its sub-agents.
+seats:
+  planner: { main: planning, evidence-researcher: research, plan-critic: critique }
+  risk: { main: risk-review }
+  policy: { main: policy-review }

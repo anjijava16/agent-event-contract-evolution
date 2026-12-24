@@ -1,0 +1,210 @@
+name: agent-contracts
+
+x-java: &java
+  restart: unless-stopped
+  depends_on: &ready
+    registrar: { condition: service_completed_successfully }
+    postgres: { condition: service_healthy }
+
+x-java-env: &java-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  SCHEMA_REGISTRY_URL: http://schema-registry:8081
+  API_KEY: ${API_KEY:?copy .env.example to .env}
+
+x-agent-build: &agent-build
+  build: { context: ., dockerfile: deploy/docker/agent.Dockerfile }
+  image: agent-contracts/agent
+
+x-agent: &agent
+  <<: *agent-build
+  restart: unless-stopped
+  stop_grace_period: 2m
+  volumes: ["recordings:/data"]
+  depends_on:
+    <<: *ready
+    opa: { condition: service_started }
+    mcp-server: { condition: service_healthy }
+
+x-agent-env: &agent-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  SCHEMA_REGISTRY_URL: http://schema-registry:8081
+  AGENT_API_KEY: ${AGENT_API_KEY:?copy .env.example to .env}
+  DECISION_MODE: ${DECISION_MODE:-SCRIPTED}
+  RECORDINGS_DIR: /data
+  OPA_URL: http://opa:8181
+  MCP_URL: http://mcp-server:8000/mcp
+  MODEL_GATEWAY_URL: http://litellm:4000/v1
+  MODEL_GATEWAY_KEY: ${LITELLM_MASTER_KEY:-}
+  PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006/v1/traces
+  # Labels only: they record in every event which model stands behind a profile.
+  CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-6}
+  AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
+  GPT_OSS_MODEL: ${GPT_OSS_MODEL:-openai/gpt-oss-120b}
+
+services:
+  # One broker, for a laptop. Production needs three or more brokers and TLS (docs/OPERATIONS.md).
+  kafka:
+    image: confluentinc/cp-kafka:8.4.1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports: ["127.0.0.1:9092:9092"]
+    volumes: ["kafka:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:29092"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:8.4.1
+    depends_on: { kafka: { condition: service_healthy } }
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
+    ports: ["127.0.0.1:8081:8081"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/subjects"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: coordination
+      POSTGRES_DB: coordination
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env}
+      MCP_DB_PASSWORD: ${MCP_DB_PASSWORD}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data", "./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coordination"]
+      interval: 5s
+      retries: 20
+
+  phoenix:
+    image: arizephoenix/phoenix:version-23.3.0
+    environment: { PHOENIX_WORKING_DIR: /mnt/data }
+    ports: ["127.0.0.1:6006:6006"]
+    volumes: ["phoenix:/mnt/data"]
+
+  registrar:
+    <<: *agent-build
+    command: [python, -m, contract_agents.registrar, --bootstrap, "kafka:29092", --registry, "http://schema-registry:8081", --contracts, /app/contracts, --replication, "1"]
+    healthcheck: { disable: true }
+    depends_on: { schema-registry: { condition: service_healthy } }
+
+  workflow-gateway:
+    <<: *java
+    build: { context: ., dockerfile: deploy/docker/java.Dockerfile, args: { MODULE: workflow-gateway } }
+    environment: { <<: *java-env }
+    ports: ["127.0.0.1:8088:8080"]
+
+  coordination-service:
+    <<: *java
+    build: { context: ., dockerfile: deploy/docker/java.Dockerfile, args: { MODULE: coordination-service } }
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:postgresql://postgres:5432/coordination
+      DB_PASSWORD: ${DB_PASSWORD}
+      COORDINATION_MODE: ${COORDINATION_MODE:-VERSION_AND_LINEAGE}
+      REVIEW_TIMEOUT: ${REVIEW_TIMEOUT:-PT5M}
+    ports: ["127.0.0.1:8080:8080"]
+
+  planner-agent:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      AGENT_ROLE: planner
+      MCP_TOKEN: ${PLANNER_MCP_TOKEN}
+      CHECKPOINT_DB_URL: postgresql://coordination:${DB_PASSWORD}@postgres:5432/checkpoints
+
+  risk-agent:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      AGENT_ROLE: risk
+      MCP_TOKEN: ${RISK_MCP_TOKEN}
+      REVIEW_SCHEMA_VERSION: ${RISK_SCHEMA_VERSION:-1}
+
+  policy-agent:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      AGENT_ROLE: policy
+      MCP_TOKEN: ${POLICY_MCP_TOKEN}
+      REVIEW_SCHEMA_VERSION: ${POLICY_SCHEMA_VERSION:-1}
+
+  opa:
+    image: openpolicyagent/opa:1.23.3-static
+    command: [run, --server, --addr, "0.0.0.0:8181", /governance/policy.rego, /governance/data.json]
+    volumes: ["./governance:/governance:ro"]
+
+  mcp-server:
+    <<: *agent-build
+    restart: unless-stopped
+    command: [python, -m, contract_agents.mcp_server.server]
+    environment:
+      MCP_TOKENS: '{"planner": "${PLANNER_MCP_TOKEN}", "risk": "${RISK_MCP_TOKEN}", "policy": "${POLICY_MCP_TOKEN}"}'
+      OPA_URL: http://opa:8181
+      REVIEW_DB_URL: postgresql://mcp_reader:${MCP_DB_PASSWORD}@postgres:5432/coordination
+    depends_on: { opa: { condition: service_started }, postgres: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      retries: 12
+
+  litellm:
+    profiles: [live]
+    build: { context: ., dockerfile: deploy/docker/litellm.Dockerfile }
+    restart: unless-stopped
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      CLAUDE_LITELLM_MODEL: anthropic/${CLAUDE_MODEL:-claude-opus-5-6}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AZURE_MODEL: azure/${AZURE_OPENAI_DEPLOYMENT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-}
+      GPT_OSS_LITELLM_MODEL: openai/${GPT_OSS_MODEL:-openai/gpt-oss-120b}
+      GPT_OSS_BASE_URL: ${GPT_OSS_BASE_URL:-}
+      GPT_OSS_API_KEY: ${GPT_OSS_API_KEY:-}
+
+  # Needs an NVIDIA GPU with roughly 80 GB of memory, or several with --tensor-parallel-size.
+  vllm:
+    profiles: [gpu]
+    image: vllm/vllm-openai:v0.11.0
+    command: [--model, openai/gpt-oss-120b, --enable-auto-tool-choice, --tool-call-parser, openai]
+    ipc: host
+    volumes: ["models:/root/.cache/huggingface"]
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.5.0
+    volumes: ["./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:12.1.0
+    environment: { GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-}" }
+    volumes: ["./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro", "./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes: { kafka: , postgres: , phoenix: , recordings: , models: }

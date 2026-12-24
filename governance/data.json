@@ -1,0 +1,28 @@
+{
+  "grants": {
+    "planner": {
+      "allow": {
+        "tool.call": ["search_guidelines", "get_guideline", "get_review_history"],
+        "model.use": ["planning", "research", "critique"],
+        "event.publish": ["task.plan"]
+      },
+      "limits": {"model_calls": 12, "tool_calls": 20, "seconds": 300}
+    },
+    "risk": {
+      "allow": {
+        "tool.call": ["search_guidelines", "get_guideline"],
+        "model.use": ["risk-review"],
+        "event.publish": ["task.review"]
+      },
+      "limits": {"model_calls": 6, "tool_calls": 8, "seconds": 120}
+    },
+    "policy": {
+      "allow": {
+        "tool.call": ["search_guidelines", "get_guideline"],
+        "model.use": ["policy-review"],
+        "event.publish": ["task.review"]
+      },
+      "limits": {"model_calls": 6, "tool_calls": 8, "seconds": 120}
+    }
+  }
+}

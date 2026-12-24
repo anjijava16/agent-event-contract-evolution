@@ -1,0 +1,85 @@
+{
+  "type": "record",
+  "name": "TaskReview",
+  "namespace": "com.event.contract.events",
+  "doc": "Review decision, v2. SEMANTIC CHANGE: confidence is now a percentage. The Avro type is unchanged, so the registry accepts this version.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique within source."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "doc": "Producer identity, e.g. agent://risk-review."
+    },
+    {
+      "name": "schemaVersion",
+      "type": "int",
+      "doc": "Semantic version of the payload. Selects adapter rules; unknown values are held."
+    },
+    {
+      "name": "taskId",
+      "type": "string"
+    },
+    {
+      "name": "planRevision",
+      "type": "int"
+    },
+    {
+      "name": "causationId",
+      "type": "string",
+      "doc": "eventId of the reviewed TaskPlan."
+    },
+    {
+      "name": "agentRole",
+      "type": "string",
+      "doc": "risk or policy."
+    },
+    {
+      "name": "decision",
+      "type": "string",
+      "doc": "approve | deny | revise | abstain"
+    },
+    {
+      "name": "confidence",
+      "type": "double",
+      "doc": "Percentage in [0,100]."
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "doc": "Short justification. Never private model reasoning."
+    },
+    {
+      "name": "modelId",
+      "type": "string"
+    },
+    {
+      "name": "promptVersion",
+      "type": "string"
+    },
+    {
+      "name": "decisionMode",
+      "type": "string",
+      "doc": "LIVE, RECORDED or SCRIPTED."
+    },
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "evidenceRefs",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": [],
+      "doc": "References to the inputs consulted."
+    }
+  ]
+}

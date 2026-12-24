@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: workflow-gateway }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: workflow-gateway } }
+  template:
+    metadata: { labels: { app: workflow-gateway } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: app
+          image: workflow-gateway
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: platform } }, { secretRef: { name: workflow-gateway } }]
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 } }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 60 }
+          resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { memory: 1Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: workflow-gateway }
+spec:
+  selector: { app: workflow-gateway }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: workflow-gateway }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: workflow-gateway } }
