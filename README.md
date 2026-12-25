@@ -421,7 +421,7 @@ your own before you draw conclusions.
 
 ## 8. Run it
 
-You need Docker with about 8 GB of memory.
+You need Docker with about 8 GB of memory. The [smoke test](scripts/smoke.sh) also requires Bash, `curl`, and `python3` on the host.
 
 ### Step 1: check the installation, no model keys
 
